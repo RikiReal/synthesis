@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local HTTP server for the Synthesis Kanban board backed by kanban/board.json."""
+"""Local HTTP server for the Synthesis Kanban board backed by an external board.json."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import datetime as dt
 import json
 import os
 import re
-import subprocess
 import tempfile
 import threading
 from http import HTTPStatus
@@ -42,17 +41,12 @@ def utc_now() -> str:
 
 
 def default_board_path() -> Path:
-    try:
-        top = subprocess.check_output(
-            ["git", "rev-parse", "--show-toplevel"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        if top:
-            return Path(top) / "kanban" / "board.json"
-    except (FileNotFoundError, subprocess.CalledProcessError):
-        pass
-    return Path.cwd() / "kanban" / "board.json"
+    env_board = os.environ.get("KANBAN_BOARD")
+    if env_board:
+        return Path(env_board).expanduser()
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    base = Path(xdg_data).expanduser() if xdg_data else (Path.home() / ".local" / "share")
+    return base / "synthesis-kanban" / "board.json"
 
 
 class BoardStore:
@@ -290,7 +284,7 @@ def main() -> None:
         "--board",
         type=Path,
         default=default_board_path(),
-        help="Path to board.json (defaults to <git-root>/kanban/board.json)",
+        help="Path to board.json (default: $KANBAN_BOARD or $XDG_DATA_HOME/synthesis-kanban/board.json)",
     )
     parser.add_argument(
         "--ui",

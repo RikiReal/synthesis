@@ -706,7 +706,8 @@
       });
 
       card.querySelector(".js-copy-prompt").addEventListener("click", async () => {
-        const prompt = `Work on Kanban task ${task.id} ("${task.title}") from kanban/board.json following AGENTS.md.`;
+        const boardPath = state.board.boardPath || "~/.local/share/synthesis-kanban/board.json";
+        const prompt = `Work on Kanban task ${task.id} ("${task.title}") from ${boardPath} following AGENTS.md.`;
         try {
           await navigator.clipboard.writeText(prompt);
           showToast(`Copied OpenCode prompt for ${task.id}`);

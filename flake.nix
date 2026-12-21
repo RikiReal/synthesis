@@ -42,7 +42,6 @@
         name = "synthesis-kanban";
         runtimeInputs = [
           pkgs.python3
-          pkgs.git
         ];
         text = ''
           exec python3 ${./kanban/server.py} --ui ${./kanban/index.html} "$@"
