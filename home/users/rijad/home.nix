@@ -75,6 +75,9 @@
     nil # Nix language server (fast, lightweight syntax and diagnostics)
     nixd # Alternative Nix language server (deep NixOS options and docs evaluation)
     nixfmt # Official Nix code formatter
+
+    tor-browser # Private browser
+    opencode # Coding agent
   ];
 
   systemd.user.services = {
