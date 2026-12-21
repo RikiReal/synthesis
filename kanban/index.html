@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthesis Kanban</title>
+  <style>
+    :root {
+      --base: #232136;
+      --surface: #2a273f;
+      --overlay: #393552;
+      --muted: #6e6a86;
+      --subtle: #908caa;
+      --text: #e0def4;
+      --love: #eb6f92;
+      --gold: #f6c177;
+      --rose: #ea9a97;
+      --pine: #3e8fb0;
+      --foam: #9ccfd8;
+      --iris: #c4a7e7;
+      --border: #44415a;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--base);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .board-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--subtle);
+      background: var(--base);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: inline-flex;
+      background: var(--base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .filters button {
+      border: none;
+      background: transparent;
+      color: var(--subtle);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .filters button.active {
+      background: var(--overlay);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--overlay);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn:hover { filter: brightness(1.1); }
+
+    .btn-primary {
+      background: var(--iris);
+      color: var(--base);
+      border-color: var(--iris);
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: var(--love);
+      color: var(--love);
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .sync-status {
+      font-size: 0.78rem;
+      color: var(--subtle);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(260px, 1fr));
+      gap: 16px;
+      padding: 20px 24px;
+      overflow-x: auto;
+    }
+
+    .column {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 70vh;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .column.drag-over {
+      border-color: var(--iris);
+      background: #302c49;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .column-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .col-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .col-todo .col-dot { background: var(--subtle); }
+    .col-in_progress .col-dot { background: var(--foam); }
+    .col-needs_review .col-dot { background: var(--gold); }
+    .col-done .col-dot { background: var(--pine); }
+
+    .count {
+      font-size: 0.78rem;
+      color: var(--subtle);
+      background: var(--base);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .card-list {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--muted);
+    }
+
+    .card.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--subtle);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-agent {
+      background: rgba(196, 167, 231, 0.16);
+      color: var(--iris);
+      border-color: rgba(196, 167, 231, 0.4);
+    }
+
+    .badge-human {
+      background: rgba(156, 207, 216, 0.14);
+      color: var(--foam);
+      border-color: rgba(156, 207, 216, 0.35);
+    }
+
+    .badge-unassigned {
+      background: rgba(144, 140, 170, 0.12);
+      color: var(--subtle);
+      border-color: var(--border);
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--subtle);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      color: var(--subtle);
+    }
+
+    .meta-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-validation {
+      color: var(--gold);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(68, 65, 90, 0.55);
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 20px 8px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 24, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--subtle);
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      background: var(--base);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--iris);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--overlay);
+      color: var(--text);
+      border: 1px solid var(--iris);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s, transform 0.18s;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Synthesis Kanban</h1>
+      <span id="boardPath" class="board-path">loading…</span>
+    </div>
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filter by assignee">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="agent">Agent</button>
+        <button data-filter="human">Human</button>
+        <button data-filter="unassigned">Unassigned</button>
+      </div>
+      <span id="syncStatus" class="sync-status">Synced</span>
+      <button id="newTaskBtn" class="btn btn-primary">+ New Task</button>
+    </div>
+  </header>
+
+  <main id="board"></main>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <form id="taskForm" class="modal">
+      <h2 id="modalTitle">New Task</h2>
+
+      <div class="field">
+        <label for="fTitle">Title</label>
+        <input id="fTitle" name="title" required placeholder="Short, clear task title" />
+      </div>
+
+      <div class="field">
+        <label for="fDescription">Description / Scope</label>
+        <textarea id="fDescription" name="description" placeholder="What should change, constraints, acceptance criteria"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fStatus">Column</label>
+          <select id="fStatus" name="status">
+            <option value="todo">Todo</option>
+            <option value="in_progress">In Progress</option>
+            <option value="needs_review">Needs Review</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fAssignee">Assignee</label>
+          <select id="fAssignee" name="assignee">
+            <option value="unassigned">Unassigned</option>
+            <option value="agent">Agent (OpenCode)</option>
+            <option value="human">Human</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fBranch">Branch</label>
+          <input id="fBranch" name="branch" placeholder="task/T-001-..." />
+        </div>
+        <div class="field">
+          <label for="fWorktree">Worktree</label>
+          <input id="fWorktree" name="worktree" placeholder="../synthesis-wt/..." />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fValidation">Validation results</label>
+        <input id="fValidation" name="validation" placeholder="e.g. eval surface+desktop passed; dry-build pending" />
+      </div>
+
+      <div class="field">
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" name="notes" placeholder="Review notes, follow-ups, blockers"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="deleteBtn" class="btn btn-danger" style="display: none;">Delete</button>
+        <div class="modal-footer-right">
+          <button type="button" id="cancelBtn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      board: { columns: [], tasks: [], boardPath: "" },
+      lastSnapshot: "",
+      filter: "all",
+      editingId: null,
+      draggingId: null,
+    };
+
+    const boardEl = document.getElementById("board");
+    const boardPathEl = document.getElementById("boardPath");
+    const syncStatusEl = document.getElementById("syncStatus");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const taskForm = document.getElementById("taskForm");
+    const modalTitle = document.getElementById("modalTitle");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function assigneeLabel(assignee) {
+      if (assignee === "agent") return "Agent";
+      if (assignee === "human") return "Human";
+      return "Unassigned";
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadBoard(force = false) {
+      if (!force && (modalBackdrop.classList.contains("open") || state.draggingId)) {
+        return;
+      }
+      try {
+        const data = await api("/api/board");
+        const snap = JSON.stringify(data);
+        if (force || snap !== state.lastSnapshot) {
+          state.board = data;
+          state.lastSnapshot = snap;
+          boardPathEl.textContent = data.boardPath;
+          render();
+        }
+        syncStatusEl.textContent = "Synced";
+      } catch (err) {
+        syncStatusEl.textContent = "Disconnected";
+      }
+    }
+
+    function filteredTasks(colId) {
+      return state.board.tasks.filter((t) => {
+        if (t.status !== colId) return false;
+        if (state.filter !== "all" && t.assignee !== state.filter) return false;
+        return true;
+      });
+    }
+
+    function render() {
+      boardEl.innerHTML = "";
+      for (const col of state.board.columns) {
+        const tasks = filteredTasks(col.id);
+        const colEl = document.createElement("section");
+        colEl.className = `column col-${col.id}`;
+        colEl.dataset.colId = col.id;
+
+        colEl.innerHTML = `
+          <div class="column-header">
+            <span class="column-title"><span class="col-dot"></span>${escapeHtml(col.title)}</span>
+            <span class="count">${tasks.length}</span>
+          </div>
+          <div class="card-list"></div>
+        `;
+
+        colEl.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          colEl.classList.add("drag-over");
+        });
+        colEl.addEventListener("dragleave", () => colEl.classList.remove("drag-over"));
+        colEl.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          colEl.classList.remove("drag-over");
+          const taskId = e.dataTransfer.getData("text/plain") || state.draggingId;
+          if (!taskId) return;
+          const task = state.board.tasks.find((t) => t.id === taskId);
+          if (!task || task.status === col.id) return;
+          try {
+            await api(`/api/tasks/${encodeURIComponent(taskId)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: col.id }),
+            });
+            await loadBoard(true);
+            showToast(`Moved ${taskId} to ${col.title}`);
+          } catch (err) {
+            showToast(`Error: ${err.message}`);
+          }
+        });
+
+        const listEl = colEl.querySelector(".card-list");
+        if (tasks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-hint";
+          empty.textContent = "Drop a task here";
+          listEl.appendChild(empty);
+        } else {
+          for (const task of tasks) {
+            listEl.appendChild(renderCard(task));
+          }
+        }
+        boardEl.appendChild(colEl);
+      }
+    }
+
+    function renderCard(task) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.draggable = true;
+      card.dataset.taskId = task.id;
+
+      const metaLines = [];
+      if (task.branch) metaLines.push(`<div class="meta-line">branch: ${escapeHtml(task.branch)}</div>`);
+      if (task.validation) metaLines.push(`<div class="meta-line meta-validation">check: ${escapeHtml(task.validation)}</div>`);
+
+      const assignBtnLabel = task.assignee === "agent" ? "Unassign Agent" : "Assign to Agent";
+
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="task-id">${escapeHtml(task.id)}</span>
+          <span class="badge badge-${escapeHtml(task.assignee)}">${assigneeLabel(task.assignee)}</span>
+        </div>
+        <div class="card-title">${escapeHtml(task.title)}</div>
+        ${task.description ? `<div class="card-desc">${escapeHtml(task.description)}</div>` : ""}
+        ${metaLines.length ? `<div class="card-meta">${metaLines.join("")}</div>` : ""}
+        <div class="card-actions">
+          <button type="button" class="btn btn-sm js-toggle-agent">${assignBtnLabel}</button>
+          <button type="button" class="btn btn-sm js-copy-prompt">Copy Prompt</button>
+          <button type="button" class="btn btn-sm js-edit">Edit</button>
+        </div>
+      `;
+
+      card.addEventListener("dragstart", (e) => {
+        state.draggingId = task.id;
+        card.classList.add("dragging");
+        e.dataTransfer.setData("text/plain", task.id);
+        e.dataTransfer.effectAllowed = "move";
+      });
+      card.addEventListener("dragend", () => {
+        state.draggingId = null;
+        card.classList.remove("dragging");
+      });
+
+      card.querySelector(".card-title").addEventListener("click", () => openModal(task));
+      card.querySelector(".js-edit").addEventListener("click", () => openModal(task));
+
+      card.querySelector(".js-toggle-agent").addEventListener("click", async () => {
+        const nextAssignee = task.assignee === "agent" ? "unassigned" : "agent";
+        try {
+          await api(`/api/tasks/${encodeURIComponent(task.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ assignee: nextAssignee }),
+          });
+          await loadBoard(true);
+          showToast(nextAssignee === "agent" ? `Assigned ${task.id} to Agent` : `Unassigned ${task.id}`);
+        } catch (err) {
+          showToast(`Error: ${err.message}`);
+        }
+      });
+
+      card.querySelector(".js-copy-prompt").addEventListener("click", async () => {
+        const prompt = `Work on Kanban task ${task.id} ("${task.title}") from kanban/board.json following AGENTS.md.`;
+        try {
+          await navigator.clipboard.writeText(prompt);
+          showToast(`Copied OpenCode prompt for ${task.id}`);
+        } catch {
+          window.prompt("Copy this OpenCode prompt:", prompt);
+        }
+      });
+
+      return card;
+    }
+
+    function openModal(task = null) {
+      state.editingId = task ? task.id : null;
+      modalTitle.textContent = task ? `Edit ${task.id}` : "New Task";
+      deleteBtn.style.display = task ? "inline-block" : "none";
+
+      taskForm.title.value = task?.title ?? "";
+      taskForm.description.value = task?.description ?? "";
+      taskForm.status.value = task?.status ?? "todo";
+      taskForm.assignee.value = task?.assignee ?? "unassigned";
+      taskForm.branch.value = task?.branch ?? "";
+      taskForm.worktree.value = task?.worktree ?? "";
+      taskForm.validation.value = task?.validation ?? "";
+      taskForm.notes.value = task?.notes ?? "";
+
+      modalBackdrop.classList.add("open");
+      taskForm.title.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      state.editingId = null;
+    }
+
+    taskForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: taskForm.title.value,
+        description: taskForm.description.value,
+        status: taskForm.status.value,
+        assignee: taskForm.assignee.value,
+        branch: taskForm.branch.value,
+        worktree: taskForm.worktree.value,
+        validation: taskForm.validation.value,
+        notes: taskForm.notes.value,
+      };
+      try {
+        if (state.editingId) {
+          await api(`/api/tasks/${encodeURIComponent(state.editingId)}`, {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+          });
+          showToast(`Updated ${state.editingId}`);
+        } else {
+          const created = await api("/api/tasks", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          showToast(`Created ${created.id}`);
+        }
+        closeModal();
+        await loadBoard(true);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    });
+
+    deleteBtn.addEventListener("click", async () => {
+      if (!state.editingId) return;
+      if (!confirm(`Delete task ${state.editingId}?`)) return;
+      const id = state.editingId;
+      try {
+        await api(`/api/tasks/${encodeURIComponent(id)}`, { method: "DELETE" });
+        closeModal();
+        await loadBoard(true);
+        showToast(`Deleted ${id}`);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    });
+
+    document.getElementById("newTaskBtn").addEventListener("click", () => openModal(null));
+    document.getElementById("cancelBtn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.querySelectorAll(".filters button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filters button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+      } else if (
+        e.key === "n" &&
+        !modalBackdrop.classList.contains("open") &&
+        !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
+      ) {
+        e.preventDefault();
+        openModal(null);
+      }
+    });
+
+    loadBoard(true);
+    setInterval(() => loadBoard(false), 3000);
+  </script>
+</body>
+</html>

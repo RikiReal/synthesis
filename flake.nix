@@ -29,18 +29,35 @@
       ...
     }:
     let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
       mkHost = hostName: nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        inherit system;
         specialArgs = { inherit inputs hostName; };
         modules = [
           ./hosts/${hostName}/configuration.nix
         ];
+      };
+      kanbanApp = pkgs.writeShellApplication {
+        name = "synthesis-kanban";
+        runtimeInputs = [
+          pkgs.python3
+          pkgs.git
+        ];
+        text = ''
+          exec python3 ${./kanban/server.py} --ui ${./kanban/index.html} "$@"
+        '';
       };
     in
     {
       nixosConfigurations = {
         desktop = mkHost "desktop";
         surface = mkHost "surface";
+      };
+
+      apps.${system}.kanban = {
+        type = "app";
+        program = "${kanbanApp}/bin/synthesis-kanban";
       };
     };
 }
