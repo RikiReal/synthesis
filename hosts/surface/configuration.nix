@@ -19,6 +19,7 @@
   ];
   hardware.microsoft-surface.kernelVersion = "stable";
 
+  synthesis.core.users.enable = true;
   synthesis.hardware.bluetooth.enable = true;
   synthesis.hardware.intel.enable = true;
   synthesis.hardware.surfaceLuksKbFix.enable = true;

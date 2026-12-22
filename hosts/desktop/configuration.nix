@@ -16,6 +16,7 @@
     inputs.stylix.nixosModules.stylix
   ];
 
+  synthesis.core.users.enable = true;
   synthesis.hardware.amd.enable = true;
   synthesis.desktop.gaming.enable = true;
   synthesis.desktop.hyprland.enable = true;
