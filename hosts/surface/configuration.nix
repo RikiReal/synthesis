@@ -18,4 +18,6 @@
     inputs.nixos-hardware.nixosModules.microsoft-surface-common
   ];
   hardware.microsoft-surface.kernelVersion = "stable";
+
+  synthesis.hardware.bluetooth.enable = true;
 }
