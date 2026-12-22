@@ -23,4 +23,5 @@
   synthesis.hardware.intel.enable = true;
   synthesis.hardware.surfaceLuksKbFix.enable = true;
   synthesis.desktop.hyprland.enable = true;
+  synthesis.desktop.stylix.enable = true;
 }
