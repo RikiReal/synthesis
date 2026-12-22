@@ -17,4 +17,5 @@
   ];
 
   synthesis.hardware.amd.enable = true;
+  synthesis.desktop.gaming.enable = true;
 }
