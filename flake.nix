@@ -31,14 +31,23 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      mkHost = hostName: nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/${hostName}/configuration.nix
-          { synthesis.core.system.hostName = nixpkgs.lib.mkDefault hostName; }
-        ];
-      };
+      mkHost =
+        hostName:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./hosts/${hostName}/configuration.nix
+            {
+              synthesis.core.system.hostName = nixpkgs.lib.mkDefault hostName;
+              nixpkgs.overlays = [
+                (final: _prev: {
+                  synthesis = import ./scripts { pkgs = final; };
+                })
+              ];
+            }
+          ];
+        };
       kanbanApp = pkgs.writeShellApplication {
         name = "synthesis-kanban";
         runtimeInputs = [

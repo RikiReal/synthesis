@@ -14,7 +14,6 @@
 
   imports = [
     ./git.nix
-    ../../scripts/brightness.nix
   ];
 
   # Home manager also allows for keybord management

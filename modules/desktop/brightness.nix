@@ -32,6 +32,7 @@ in
         home.packages = with pkgs; [
           ddcutil # External monitor brightness control (DDC/CI)
           brightnessctl # Internal backlight brightness control
+          synthesis.brightness-handler
         ];
       }) hmAccounts
     );

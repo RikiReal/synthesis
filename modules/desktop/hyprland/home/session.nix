@@ -1,9 +1,14 @@
 { stylixEnabled }:
-{ config, lib, ... }:
 {
-  imports = [
-    ./scripts/album-art.nix
-    ./scripts/song-detail.nix
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  home.packages = with pkgs.synthesis; [
+    album-art
+    song-detail
   ];
 
   # Hyprland native wallpaper setter
