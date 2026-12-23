@@ -1,15 +1,19 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 
 let
   cfg = config.synthesis.desktop.wayland;
+  hmAccounts = lib.filterAttrs (
+    _: u: u.enable && u.homeManager.enable
+  ) config.synthesis.core.users.accounts;
 in
 {
   options.synthesis.desktop.wayland.enable =
-    lib.mkEnableOption "Wayland desktop plumbing (audio, keyring, polkit, udisks2, fonts, plymouth, xkb)";
+    lib.mkEnableOption "Wayland desktop plumbing and shell services (audio, keyring, polkit, udisks2, fonts, plymouth, xkb, swaync, wob, udiskie, playerctld, capture/clipboard tools)";
 
   config = lib.mkIf cfg.enable {
     # Plymouth (Animated boot screen)
@@ -61,5 +65,66 @@ in
 
     # Add automount capabilities for removable media
     services.udisks2.enable = true;
+
+    home-manager.users = lib.mkIf config.synthesis.core.users.enable (
+      lib.mapAttrs (_: _: {
+        # Notification center
+        services.swaync = {
+          enable = true;
+          settings = {
+            positionX = "left";
+            hide-on-clear = true;
+            widgets = [
+              "title"
+              "dnd"
+              "mpris"
+              "notifications"
+            ];
+            widget-config = {
+              mpris = {
+                autohide = true;
+                show-album-art = "when-available";
+                loop-carousel = false;
+              };
+            };
+          };
+        };
+
+        # Media Player control
+        services.playerctld = {
+          enable = true;
+        };
+
+        # Automount removable media
+        services.udiskie = {
+          enable = true;
+        };
+
+        # Wayland overlay bar (for audio, brightness, etc.)
+        services.wob = {
+          enable = true;
+          settings = {
+            "" = {
+              timeout = 1000;
+              max = 100;
+              anchor = "bottom center";
+              margin = 200;
+            };
+          };
+        };
+
+        home.packages = with pkgs; [
+          # Audio Management
+          pwvucontrol # Volume control (GUI)
+
+          # Screen Capture & Wayland Utilities
+          grim # Screenshot tool
+          slurp # Select area to screenshot
+          swappy # Annotate screenshots
+          wl-clipboard # Wayland clipboard utilities
+          wl-screenrec # Efficient Wayland screen recorder
+        ];
+      }) hmAccounts
+    );
   };
 }

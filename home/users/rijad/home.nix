@@ -15,9 +15,6 @@
   imports = [
     ./git.nix
     ../../modules/desktop.nix
-    ../../modules/launcher.nix
-    ../../modules/waybar.nix
-    ../../modules/wlogout.nix
     ../../scripts/brightness.nix
   ];
 
@@ -41,21 +38,6 @@
     pear-desktop # Youtube music wrapper
     actual-server # Finance app
     libreoffice # Office suite
-
-    # Audio & Display Management
-    pwvucontrol # Volume control (GUI)
-    ddcutil # For brightness control (external monitor)
-    brightnessctl
-
-    # Screen Capture & Wayland Utilities
-    grim # Screenshot tool
-    slurp # Select area to screenshot
-    swappy # Annotate screenshots
-    wl-clipboard # Wayland clipboard utilities
-    wl-screenrec # Efficient Wayland screen recorder
-
-    # App Launchers & Menus
-    rofi-network-manager # Standalone rofi script for managing network connections
 
     # Nix Language Servers
     nil # Nix language server (fast, lightweight syntax and diagnostics)
