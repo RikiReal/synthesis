@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./apps.nix
     ./brightness.nix
     ./gaming.nix
     ./hyprland

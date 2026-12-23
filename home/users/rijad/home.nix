@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
   home.username = "rijad";
@@ -14,7 +14,6 @@
 
   imports = [
     ./git.nix
-    ../../modules/desktop.nix
     ../../scripts/brightness.nix
   ];
 
@@ -26,47 +25,6 @@
     "Pictures/Wallpapers" = {
       source = ../../../assets/wallpapers;
       recursive = true;
-    };
-  };
-
-  # Packages without further configuration
-  home.packages = with pkgs; [
-    # GUI & Desktop Applications
-    # discord-canary # Discord canary supports screen sharing under wayland
-    webcord # Discord replacement
-    nautilus # File manager (GUI)
-    pear-desktop # Youtube music wrapper
-    actual-server # Finance app
-    libreoffice # Office suite
-
-    # Nix Language Servers
-    nil # Nix language server (fast, lightweight syntax and diagnostics)
-    nixd # Alternative Nix language server (deep NixOS options and docs evaluation)
-    nixfmt # Official Nix code formatter
-
-    tor-browser # Private browser
-    opencode # Coding agent
-  ];
-
-  systemd.user.services = {
-    # Enable the actual-server service on startup
-    actual-server = {
-      Unit = {
-        Description = "Actual Server";
-      };
-
-      Service = {
-        Type = "exec";
-        ExecStart = "${pkgs.actual-server}/bin/actual-server";
-        After = [ "network.target" ];
-        Restart = "always";
-        RestartSec = 5;
-        User = "rijad";
-      };
-
-      Install = {
-        WantedBy = [ "default.target" ];
-      };
     };
   };
 

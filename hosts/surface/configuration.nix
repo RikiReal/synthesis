@@ -24,6 +24,7 @@
   synthesis.hardware.bluetooth.enable = true;
   synthesis.hardware.intel.enable = true;
   synthesis.hardware.printing.enable = true;
+  synthesis.desktop.apps.enable = true;
   synthesis.desktop.hyprland.enable = true;
   synthesis.desktop.launcher.enable = true;
   synthesis.desktop.sddm.enable = true;
@@ -31,6 +32,7 @@
   synthesis.desktop.waybar.enable = true;
   synthesis.desktop.wayland.enable = true;
   synthesis.desktop.wlogout.enable = true;
+  synthesis.dev.enable = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
