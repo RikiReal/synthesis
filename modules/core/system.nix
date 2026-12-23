@@ -20,6 +20,13 @@ in
       type = lib.types.str;
       description = "Hostname for this machine.";
     };
+
+    kernelPackages = lib.mkOption {
+      type = lib.types.nullOr lib.types.raw;
+      default = pkgs.linuxPackages_zen;
+      defaultText = lib.literalExpression "pkgs.linuxPackages_zen";
+      description = "Kernel package set to use (defaults to Zen; set to null to defer to NixOS/hardware defaults).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -46,65 +53,16 @@ in
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
 
-    # Use kernel optimized for responsiveness
-    boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_zen;
-
-    # Plymouth (Animated boot screen)
-    boot.plymouth = {
-      enable = true;
-      extraConfig = ''
-        ShowDelay=0
-      '';
-    };
-
-    # # Enable "Silent boot"
-    boot.consoleLogLevel = 3;
-    boot.kernelParams = [
-      "quiet"
-      "udev.log_level=3"
-      "systemd.show_status=auto"
-    ];
+    # Use kernel optimized for responsiveness by default (overridable per host or hardware module)
+    boot.kernelPackages = lib.mkIf (cfg.kernelPackages != null) (lib.mkDefault cfg.kernelPackages);
 
     # Enable non-free firmware (e.g. for AMD CPU microcode updates)
     hardware.enableRedistributableFirmware = true;
-
-    # Enable I2C (for brightness control)
-    hardware.i2c.enable = true;
 
     # Networking
     networking.hostName = cfg.hostName;
     # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
     networking.networkmanager.enable = true;
-
-    # Printing
-    services.printing.enable = true;
-
-    # Enable GNOME Keyring for secret storage and credentials manager
-    services.gnome.gnome-keyring.enable = true;
-    security.pam.services.login.enableGnomeKeyring = true;
-
-    # Enable polkit
-    security.polkit.enable = true;
-
-    # Audio
-    security.rtkit.enable = true;
-    services.pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
-    };
-
-    # Enable hyprlock (or other screen lockers) to unlock the screen
-    security.pam.services.hyprlock = {
-      enable = true;
-    };
-
-    # Fonts
-    fonts = {
-      enableDefaultPackages = true;
-    };
 
     # Essential packages
     environment.systemPackages = with pkgs; [
@@ -115,18 +73,6 @@ in
       curl
       btop
     ];
-
-    # Hint electron apps to use Wayland
-    environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
-    # Keyboard
-    services.xserver.xkb = {
-      layout = "at";
-      variant = "nodeadkeys";
-    };
-
-    # Add automount capabilities for removable media
-    services.udisks2.enable = true;
 
     # Timezone and locale
     time.timeZone = "Europe/Vienna";
@@ -143,13 +89,5 @@ in
       LC_TELEPHONE = "de_AT.UTF-8";
       LC_TIME = "de_AT.UTF-8";
     };
-
-    # This value determines the NixOS release from which the default
-    # settings for stateful data, like file locations and database versions
-    # on your system were taken. It‘s perfectly fine and recommended to leave
-    # this value at the release version of the first install of this system.
-    # Before changing this value read the documentation for this option
-    # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-    system.stateVersion = "25.11"; # Did you read the comment?
   };
 }

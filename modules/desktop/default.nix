@@ -6,5 +6,6 @@
     ./hyprland.nix
     ./sddm.nix
     ./stylix.nix
+    ./wayland.nix
   ];
 }
