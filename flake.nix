@@ -33,9 +33,10 @@
       pkgs = nixpkgs.legacyPackages.${system};
       mkHost = hostName: nixpkgs.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit inputs hostName; };
+        specialArgs = { inherit inputs; };
         modules = [
           ./hosts/${hostName}/configuration.nix
+          { synthesis.core.system.hostName = nixpkgs.lib.mkDefault hostName; }
         ];
       };
       kanbanApp = pkgs.writeShellApplication {

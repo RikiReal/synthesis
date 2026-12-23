@@ -6,7 +6,6 @@
   config,
   pkgs,
   lib,
-  hostName,
   ...
 }:
 
@@ -14,8 +13,14 @@ let
   cfg = config.synthesis.core.system;
 in
 {
-  options.synthesis.core.system.enable =
-    lib.mkEnableOption "Core Synthesis NixOS system configuration";
+  options.synthesis.core.system = {
+    enable = lib.mkEnableOption "Core Synthesis NixOS system configuration";
+
+    hostName = lib.mkOption {
+      type = lib.types.str;
+      description = "Hostname for this machine.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     # Nix
@@ -67,7 +72,7 @@ in
     hardware.i2c.enable = true;
 
     # Networking
-    networking.hostName = hostName;
+    networking.hostName = cfg.hostName;
     # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
     networking.networkmanager.enable = true;
 

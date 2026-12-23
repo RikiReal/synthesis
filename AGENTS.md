@@ -19,24 +19,23 @@ Run from the repo (or active worktree) root. Note that Nix flakes ignore untrack
 
 ## Architecture & wiring
 
-- `flake.nix`: `mkHost` builds each host from `./hosts/${hostName}/configuration.nix` and passes `specialArgs = { inherit inputs hostName; }`.
-- `hosts/<host>/configuration.nix`: explicitly imports NixOS modules from `modules/`, plus `home-manager`, `stylix`, and host-specific `nixos-hardware` modules.
-- `modules/`: system-level NixOS modules. `modules/users.nix` hardcodes user `rijad` and wires Home Manager (`useGlobalPkgs = true`, `useUserPackages = true`, `extraSpecialArgs = { inherit inputs; }` — note `hostName` is not in HM `extraSpecialArgs`).
-- `home/`: Home Manager entrypoint is `home/users/rijad/home.nix`, importing `home/modules/*` and `home/scripts/*`.
+- `flake.nix`: `mkHost` builds each host from `./hosts/${hostName}/configuration.nix`, passes `specialArgs = { inherit inputs; }`, and sets `synthesis.core.system.hostName = lib.mkDefault hostName`; also exposes `apps.x86_64-linux.kanban`.
+- `hosts/<host>/configuration.nix`: imports `./hardware-configuration.nix`, `../../modules`, plus any host-only hardware file (e.g. `hosts/surface/surface.nix`), and explicitly toggles `synthesis.*` options.
+- `modules/`: category-organized NixOS modules (`modules/{core,desktop,dev,hardware}/`) aggregated via `modules/default.nix`. `modules/core/users.nix` imports `home-manager` (`useGlobalPkgs = true`, `useUserPackages = true`, `extraSpecialArgs = { inherit inputs; }`); `modules/desktop/stylix.nix` imports `stylix`.
+- `home/`: Home Manager user files (`home/users/rijad/home.nix`, `home/modules/*`, `home/scripts/*`), being incrementally consolidated into cohesive vertical modules under `modules/` in Phase 2.
 
 ## Conventions & boundaries
 
-- **Option namespace:** New or refactored NixOS modules declare options under `synthesis.<area>.<feature>` and gate config with `lib.mkIf`.
-- **Host enablement:** Hosts explicitly set the `synthesis.*` options they need (no shared host profile).
-- **Home Manager scope:** Leave `home/` structure out of NixOS module refactors unless explicitly requested.
+- **Option namespace & cohesion:** Modules declare options under `synthesis.<area>.<feature>` matching `modules/<area>/`, gate config with `lib.mkIf`, and keep strongly cohesive NixOS + Home Manager config together. Cross-module dependencies must go strictly through `config.synthesis.*` options (never importing peer modules or reaching into internal options).
+- **Host enablement:** Hosts explicitly set the `synthesis.*` options they need (no shared host profile). One-off device hardware (like `hosts/surface/surface.nix`) lives under `hosts/<host>/` rather than as a global option.
 - **Do not touch unless requested:** `flake.lock`, `hosts/*/hardware-configuration.nix`, unrelated host configs.
 - **Git workflow & signing:** Use an isolated git worktree/branch for task work, make atomic commits on the task branch, and squash-merge into `main` only after human review. `home/users/rijad/git.nix` enables SSH commit signing (`commit.gpgsign = true`) via YubiKey (`/home/rijad/.ssh/id_ed25519_sk.pub`), so agents commit on task branches with `git commit --no-gpg-sign` (no separate GitHub account needed) and the human signs the final squash merge into `main` with the YubiKey.
 - **Kanban workflow:** Tasks live outside the git repo at `~/.local/share/synthesis-kanban/board.json` (override with `$KANBAN_BOARD` or `--board`; UI via `nix run .#kanban`) with columns `todo`, `in_progress`, `needs_review`, `done`. Before starting a new task, clean up leftover worktrees (`git worktree remove <path>`) and local branches (`git branch -D <branch>`) for any tickets already in `done` (only if the worktree is clean—never force-delete dirty worktrees without asking). When working on a task assigned to `agent`, move it to `in_progress` (record `branch`/`worktree`), and once implementation + validation finish, record `validation` results and move it to `needs_review`. Only the human moves tasks to `done` after review and squash-merge.
 
 ## Non-obvious quirks
 
-- **`hyprland` flake input:** Intentionally does *not* set `inputs.nixpkgs.follows = "nixpkgs"` so builds hit the `https://hyprland.cachix.org` cache configured in `modules/windowManager.nix`. Adding `follows` will force building Hyprland from source.
-- **Kernel override:** `modules/system.nix` uses `boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_zen` specifically so `surface`'s `nixos-hardware` kernel overrides it cleanly.
-- **Hyprland + UWSM:** `modules/windowManager.nix` sets `programs.hyprland.withUWSM = true`, so `home/modules/hyprland/default.nix` intentionally sets `systemd.enable = false` and `configType = "lua"`.
-- **NixOS-to-HM coupling:** `home/modules/desktop.nix` reads `osConfig.services.blueman.enable or false` to toggle `services.blueman-applet`.
-- **Surface LUKS input:** `modules/surface-luks-kb-fix.nix` defines an order-sensitive `boot.initrd.kernelModules` list needed for keyboard input at LUKS unlock on Surface Laptop 5.
+- **`hyprland` flake input:** Intentionally does *not* set `inputs.nixpkgs.follows = "nixpkgs"` so builds hit the `https://hyprland.cachix.org` cache configured in `modules/desktop/hyprland.nix`. Adding `follows` will force building Hyprland from source.
+- **Kernel override:** `modules/core/system.nix` uses `boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_zen` specifically so `surface`'s `nixos-hardware` kernel overrides it cleanly.
+- **Hyprland + UWSM:** `modules/desktop/hyprland.nix` sets `programs.hyprland.withUWSM = true`, so `home/modules/hyprland/default.nix` intentionally sets `systemd.enable = false` and `configType = "lua"`.
+- **NixOS-to-HM coupling:** `home/modules/desktop.nix` currently reads `osConfig.services.blueman.enable or false` to toggle `services.blueman-applet` (targeted for removal in `T-017`).
+- **Surface LUKS input:** `hosts/surface/surface.nix` defines an order-sensitive `boot.initrd.kernelModules` list needed for keyboard input at LUKS unlock on Surface Laptop 5.
