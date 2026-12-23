@@ -8,9 +8,13 @@
 
 let
   cfg = config.synthesis.desktop.hyprland;
+  hmAccounts = lib.filterAttrs (
+    _: u: u.enable && u.homeManager.enable
+  ) config.synthesis.core.users.accounts;
 in
 {
-  options.synthesis.desktop.hyprland.enable = lib.mkEnableOption "Hyprland window manager";
+  options.synthesis.desktop.hyprland.enable =
+    lib.mkEnableOption "Hyprland window manager and session ecosystem";
 
   config = lib.mkIf cfg.enable {
     # Enable cache for Hyprland and its dependencies.
@@ -36,5 +40,14 @@ in
       portalPackage =
         inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
     };
+
+    home-manager.users = lib.mkIf config.synthesis.core.users.enable (
+      lib.mapAttrs (_: _: {
+        imports = [
+          ./home
+          (import ./home/session.nix { stylixEnabled = config.synthesis.desktop.stylix.enable; })
+        ];
+      }) hmAccounts
+    );
   };
 }

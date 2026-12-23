@@ -3,7 +3,7 @@
 {
   imports = [
     ./gaming.nix
-    ./hyprland.nix
+    ./hyprland
     ./sddm.nix
     ./stylix.nix
     ./wayland.nix

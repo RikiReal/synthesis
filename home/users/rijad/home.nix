@@ -14,14 +14,11 @@
 
   imports = [
     ./git.nix
-    ../../modules/hyprland
     ../../modules/desktop.nix
     ../../modules/launcher.nix
     ../../modules/waybar.nix
     ../../modules/wlogout.nix
     ../../scripts/brightness.nix
-    ../../scripts/song-detail.nix
-    ../../scripts/album-art.nix
   ];
 
   # Home manager also allows for keybord management
