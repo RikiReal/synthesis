@@ -51,9 +51,6 @@
     ddcutil # For brightness control (external monitor)
     brightnessctl
 
-    # Gaming & System Monitoring
-    mangohud # FPS and performance metrics overlay for games
-
     # Screen Capture & Wayland Utilities
     grim # Screenshot tool
     slurp # Select area to screenshot

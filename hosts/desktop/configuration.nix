@@ -14,7 +14,6 @@
         "networkmanager"
         "wheel"
         "i2c" # For brightness control
-        "gamemode" # Adding power scheme management permissions
       ];
       homeManager.imports = [ ../../home/users/rijad/home.nix ];
       stylix.image = ../../assets/wallpapers/johnny-porsche.png;
