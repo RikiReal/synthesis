@@ -12,5 +12,6 @@
   synthesis.hardware.bluetooth.enable = true;
   synthesis.hardware.intel.enable = true;
   synthesis.desktop.hyprland.enable = true;
+  synthesis.desktop.sddm.enable = true;
   synthesis.desktop.stylix.enable = true;
 }

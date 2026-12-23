@@ -8,15 +8,9 @@
 
 let
   cfg = config.synthesis.desktop.hyprland;
-  sddm-astronaut = (
-    pkgs.sddm-astronaut.override {
-      embeddedTheme = "jake_the_dog";
-    }
-  );
 in
 {
-  options.synthesis.desktop.hyprland.enable =
-    lib.mkEnableOption "Hyprland window manager and SDDM display manager";
+  options.synthesis.desktop.hyprland.enable = lib.mkEnableOption "Hyprland window manager";
 
   config = lib.mkIf cfg.enable {
     # Enable cache for Hyprland and its dependencies.
@@ -36,18 +30,6 @@ in
       package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
       portalPackage =
         inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
-    };
-
-    environment.systemPackages = [ sddm-astronaut ];
-
-    # Display manager
-    services.displayManager.sddm = {
-      enable = true;
-      wayland.enable = true;
-      extraPackages = with pkgs; [
-        kdePackages.qtmultimedia # Required for video backgrounds/audio
-      ];
-      theme = "sddm-astronaut-theme";
     };
   };
 }
