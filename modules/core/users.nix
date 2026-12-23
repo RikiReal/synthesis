@@ -63,6 +63,13 @@ let
             description = "Whether to manage this user with Home Manager.";
           };
 
+          stateVersion = lib.mkOption {
+            type = lib.types.str;
+            default = config.system.stateVersion;
+            defaultText = lib.literalExpression "config.system.stateVersion";
+            description = "Home Manager stateVersion for this user.";
+          };
+
           imports = lib.mkOption {
             type = lib.types.listOf hmModuleType;
             default = [ ];
@@ -112,7 +119,28 @@ in
       extraSpecialArgs = { inherit inputs; };
       useGlobalPkgs = true;
       useUserPackages = true;
-      users = lib.mapAttrs (_name: userCfg: lib.mkMerge userCfg.homeManager.imports) hmAccounts;
+      users = lib.mapAttrs (
+        name: userCfg:
+        lib.mkMerge (
+          [
+            {
+              home.username = lib.mkDefault name;
+              home.homeDirectory = lib.mkDefault "/home/${name}";
+              home.stateVersion = lib.mkDefault userCfg.homeManager.stateVersion;
+
+              # XDG directory setup
+              xdg.enable = lib.mkDefault true;
+              xdg.userDirs.enable = lib.mkDefault true;
+              xdg.userDirs.createDirectories = lib.mkDefault true;
+              xdg.userDirs.setSessionVariables = lib.mkDefault false;
+
+              # Let Home Manager manage itself.
+              programs.home-manager.enable = lib.mkDefault true;
+            }
+          ]
+          ++ userCfg.homeManager.imports
+        )
+      ) hmAccounts;
     };
   };
 }

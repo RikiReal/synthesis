@@ -12,7 +12,7 @@
       "networkmanager"
       "wheel"
     ];
-    homeManager.imports = [ ../../home/users/rijad/home.nix ];
+    homeManager.imports = [ ../../users/rijad ];
     stylix.image = ../../assets/wallpapers/johnny-porsche.png;
   };
   synthesis.hardware.amd.enable = true;
