@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -9,6 +10,10 @@ let
   cfg = config.synthesis.desktop.stylix;
 in
 {
+  imports = [
+    inputs.stylix.nixosModules.stylix
+  ];
+
   options.synthesis.desktop.stylix.enable = lib.mkEnableOption "Stylix system-wide theming";
 
   config = lib.mkIf cfg.enable {

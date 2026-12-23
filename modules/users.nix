@@ -10,6 +10,10 @@ let
   cfg = config.synthesis.core.users;
 in
 {
+  imports = [
+    inputs.home-manager.nixosModules.home-manager
+  ];
+
   options.synthesis.core.users.enable =
     lib.mkEnableOption "Primary user accounts and Home Manager wiring";
 
