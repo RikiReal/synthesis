@@ -21,6 +21,7 @@
     };
   };
   synthesis.core.system.enable = true;
+  synthesis.core.terminal.enable = true;
   synthesis.hardware.bluetooth.enable = true;
   synthesis.hardware.i2c.enable = true;
   synthesis.hardware.intel.enable = true;
