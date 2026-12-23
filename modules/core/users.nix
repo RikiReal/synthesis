@@ -79,7 +79,11 @@ in
   ];
 
   options.synthesis.core.users = {
-    enable = lib.mkEnableOption "User accounts and Home Manager wiring";
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to enable user accounts and Home Manager wiring.";
+    };
 
     accounts = lib.mkOption {
       type = lib.types.attrsOf accountModule;

@@ -14,7 +14,11 @@ let
 in
 {
   options.synthesis.core.system = {
-    enable = lib.mkEnableOption "Core Synthesis NixOS system configuration";
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to enable Core Synthesis NixOS system configuration.";
+    };
 
     hostName = lib.mkOption {
       type = lib.types.str;

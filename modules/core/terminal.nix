@@ -13,8 +13,11 @@ let
   waylandEnabled = config.synthesis.desktop.wayland.enable;
 in
 {
-  options.synthesis.core.terminal.enable =
-    lib.mkEnableOption "Terminal, Fish shell, and CLI developer environment";
+  options.synthesis.core.terminal.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Whether to enable terminal, Fish shell, and CLI developer environment.";
+  };
 
   config = lib.mkIf cfg.enable {
     programs.fish.enable = true;

@@ -6,31 +6,19 @@
     ../../modules
   ];
 
-  synthesis.core.users = {
-    enable = true;
-    accounts.rijad = {
-      description = "Rijad";
-      extraGroups = [
-        "networkmanager"
-        "wheel"
-      ];
-      homeManager.imports = [ ../../home/users/rijad/home.nix ];
-      stylix.image = ../../assets/wallpapers/johnny-porsche.png;
-    };
+  synthesis.core.users.accounts.rijad = {
+    description = "Rijad";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+    homeManager.imports = [ ../../home/users/rijad/home.nix ];
+    stylix.image = ../../assets/wallpapers/johnny-porsche.png;
   };
-  synthesis.core.system.enable = true;
-  synthesis.core.terminal.enable = true;
   synthesis.hardware.amd.enable = true;
   synthesis.hardware.printing.enable = true;
-  synthesis.desktop.apps.enable = true;
+  synthesis.desktop.enable = true;
   synthesis.desktop.gaming.enable = true;
-  synthesis.desktop.hyprland.enable = true;
-  synthesis.desktop.launcher.enable = true;
-  synthesis.desktop.sddm.enable = true;
-  synthesis.desktop.stylix.enable = true;
-  synthesis.desktop.waybar.enable = true;
-  synthesis.desktop.wayland.enable = true;
-  synthesis.desktop.wlogout.enable = true;
   synthesis.dev.enable = true;
 
   # This value determines the NixOS release from which the default
