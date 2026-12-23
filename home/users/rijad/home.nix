@@ -12,9 +12,6 @@
   # release notes.
   home.stateVersion = "25.11";
 
-  stylix.targets.zed.colors.enable = false; # For some reason it applies a light theme, even though I set the polarity to dark.
-  stylix.targets.firefox.profileNames = ["default"];
-
   imports = [
     ./git.nix
     ../../modules/hyprland
@@ -34,7 +31,7 @@
   # Copy wallpapers to home directory
   home.file = {
     "Pictures/Wallpapers" = {
-      source = ../../wallpapers;
+      source = ../../../assets/wallpapers;
       recursive = true;
     };
   };

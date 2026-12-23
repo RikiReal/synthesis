@@ -2,10 +2,6 @@
   ...
 }:
 {
-
-  stylix.targets.waybar.addCss = false;
-  stylix.targets.waybar.font = "sansSerif"; # Monospaced fonts dont look as good as sansSerif fonts in waybar. because they way icons and glyphs are rendered.
-
   # Status bar
   programs.waybar = {
     enable = true;

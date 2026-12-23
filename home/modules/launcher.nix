@@ -1,12 +1,13 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  ...
+}:
 
 let
   inherit (config.lib.formats.rasi) mkLiteral;
 in
 {
-
-  stylix.targets.rofi.alternatePattern = false;
-
   # Qalculate! calculator, powerful, can be used from the terminal or integrated with e.g. rofi
   programs.qalculate.enable = true;
 

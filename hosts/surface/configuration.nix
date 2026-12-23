@@ -18,6 +18,7 @@
         "gamemode" # Adding power scheme management permissions
       ];
       homeManager.imports = [ ../../home/users/rijad/home.nix ];
+      stylix.image = ../../assets/wallpapers/johnny-porsche.png;
     };
   };
   synthesis.core.system.enable = true;
